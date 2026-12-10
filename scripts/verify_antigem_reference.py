@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 
 # A separate, reviewed code change is needed to enable a publication or supported install.
 IDENTITIES = {
@@ -24,10 +25,38 @@ def require(yes, message):
         raise ValueError(message)
 
 
+def validate_host_releases(releases):
+    require(type(releases) is list, "Invalid Linux-only release list")
+    names = {"sovereign-minimal-arm64.zip", "sovereign-full-arm64.zip",
+             "SOURCE.zip", "LICENSES.zip", "SHA256SUMS", "manifest.json"}
+    root = "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/"
+    tags = set()
+    for release in releases:
+        require(type(release) is dict and set(release) ==
+                {"tag", "kind", "architecture", "android_compatible", "url", "assets"},
+                "Unexpected Linux-only release fields")
+        tag = release["tag"]
+        require(type(tag) is str and re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-linux\.[0-9]+", tag)
+                and tag not in tags, "Invalid Linux-only release tag")
+        tags.add(tag)
+        require(release["kind"] == "independent-linux-userspace" and release["architecture"] == "aarch64"
+                and release["android_compatible"] is False and release["url"] == root + "tag/" + tag,
+                "Linux host release must not claim Android install compatibility")
+        require(type(release["assets"]) is dict and set(release["assets"]) == names,
+                "Linux host release is missing an audited asset")
+        for name, asset in release["assets"].items():
+            require(type(asset) is dict and set(asset) == {"url", "size_bytes", "sha256"}
+                    and asset["url"] == root + "download/" + tag + "/" + name
+                    and type(asset["size_bytes"]) is int and asset["size_bytes"] > 0
+                    and type(asset["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", asset["sha256"]),
+                    "Invalid Linux-only release asset")
+
+
 def validate(manifest):
-    require(type(manifest) is dict and set(manifest) ==
-            {"schema_version", "proposed_application_package", "archive_references", "supported_builds"},
+    base_keys = {"schema_version", "proposed_application_package", "archive_references", "supported_builds"}
+    require(type(manifest) is dict and set(manifest) in (base_keys, base_keys | {"linux_host_releases"}),
             "Unexpected manifest fields")
+    validate_host_releases(manifest.get("linux_host_releases", []))
     require(type(manifest["schema_version"]) is int and manifest["schema_version"] == 1 and
             manifest["proposed_application_package"] == "com.anxanuj.sovereign",
             "Unexpected schema or package")
