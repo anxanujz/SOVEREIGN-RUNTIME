@@ -79,3 +79,17 @@ it in SOVEREIGN, overlay its home or prefix, enable its APT sources, import
 its package database or execute its binaries. Build missing native components
 as verified APK build inputs, and use corresponding source plus any necessary
 patches for the exact distributed versions. See [reuse audit](ANTIGEM_REUSE_AUDIT.md).
+
+## Real Android shell and Linux guest experiments: v0.4.0-terminal-vm.1
+
+[Developer prerelease](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.4.0-terminal-vm.1) · [Backend comparison and integration gates](LINUX_ENVIRONMENT.md). Keep the current application ID, target SDK and existing JNI modules. This adds two independent developer build inputs; neither a new APK nor an app-installable full environment is shipped. Keep the stable install manifest unchanged.
+
+### Platform shell (first device test)
+
+Verify [SHA256SUMS](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.4.0-terminal-vm.1/SHA256SUMS) and unzip [the Android terminal module](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.4.0-terminal-vm.1/sovereign-android-terminal-arm64.zip). Add its `jniLibs/arm64-v8a/` contents and `AndroidTerminalSession.kt` to the signed APK's respective source sets. Keep its JNI keep rules. Create an explicit local-terminal action, and call `AndroidTerminalSession.open(context, rows, columns)` on a worker. Wire its byte-oriented reads and partial writes to the terminal renderer; route keyboard Ctrl+C to byte 0x03, actual viewport size to `resize`, and release the session on close. Preserve UTF-8 across reads. Read the module README for shutdown semantics and acceptance commands. An interactive shell can act under the app UID. Do not auto-run pasted, remote, or downloaded commands, and do not export it to other apps. This is Android's installed `/system/bin/sh`, not Bash/APT or the Linux guest.
+
+### Linux guest engine (debug-only boot experiment)
+
+Use [the RV64 diagnostic module](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.4.0-terminal-vm.1/sovereign-rv64-boot-engine-arm64.zip) only in a dedicated unexported diagnostic process. Use a reviewed internal fixture with verified firmware, kernel and disk hashes; do not receive large files over Binder. The archive includes the Kotlin JNI contract, fixture origin and build/test guide. It includes no guest OS. Keep its ABI packaging separate from any guest architecture decision. TinyEMU booted a small RV64 guest on a Linux host, not Android. Do not expose user images, production data, guest networking or a ready installer with this engine. A separate modern host QEMU reference test does not prove that the Android prototype can run modern Debian.
+
+[Guest profile locks and Linux host test scripts](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.4.0-terminal-vm.1/sovereign-guest-profiles.zip) are package transactions and acceptance fixtures, not runnable app images. The phone test gates are in [LINUX_ENVIRONMENT.md](LINUX_ENVIRONMENT.md).
