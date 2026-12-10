@@ -1,71 +1,45 @@
-# SOVEREIGN integration: Android ARM64 Bionic
+# SOVEREIGN integration: v0.3.0-dev.1
 
-## Delivery boundaries
+[GitHub prerelease](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.3.0-dev.1) · [ARM64 Bionic devkit](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/sovereign-v0.3.0-arm64-devkit.zip) · [Python module](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/sovereign-python-arm64.zip) · [Local Git module](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/sovereign-local-git-arm64.zip) · [PTY probe](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/sovereign-pty-probe-arm64.zip) · [Source](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/SOURCE.zip) · [Licenses](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/LICENSES.zip) · [Checksums](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/SHA256SUMS) · [Release manifest](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.0-dev.1/manifest.json)
 
-Keep `com.anxanuj.sovereign`, `arm64-v8a`, Android 14+, and the existing modern target SDK. The first Android milestone is an independently built, APK-bundled Bionic JNI probe. It is not an Android-ready full runtime. Debian stays paused. The existing [Linux ARM64 shell toolkit release](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.1.0-linux.1) remains available as [minimal](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-minimal-arm64.zip) and [full](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-full-arm64.zip) assets, with [checksums](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SHA256SUMS) and [source](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SOURCE.zip). They are **Linux-host only**. Do not pass these files or any [AntiGem reference archive](docs/ANTIGEM_2.0.8_AUDIT.md) to Android installation or execution.
+Keep `com.anxanuj.sovereign`, the modern target SDK and Android 14 baseline. Debian remains disabled. This is a set of **APK build inputs**, not a full environment, signed APK, or runtime installer. Do not add a download-and-execute path.
 
-## Android cross-build prerelease
+## What passed, and what did not
 
-[v0.2.0-bionic.1](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.2.0-bionic.1) is a developer preview, not an installable runtime. Download the [ARM64 devkit](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.2.0-bionic.1/sovereign-bionic-arm64-devkit.zip), [matching sources](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.2.0-bionic.1/SOURCE.zip), [licenses](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.2.0-bionic.1/LICENSES.zip), [build manifest](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.2.0-bionic.1/manifest.json), and [SHA-256 checksums](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.2.0-bionic.1/SHA256SUMS).
+| Component | Evidence | Outstanding |
+| --- | --- | --- |
+| v0.2 Lua and Crypto | Antigravity reported a physical Galaxy S23 `SM-S911B` Android 14 / API 34 ARM64 pass: Lua rc=0 in 56 ms, crypto rc=0 in 3 ms; zero reported AndroidRuntime crashes or linkage errors | This result applies only to those previous probes. |
+| v0.3 Python | Real Linux host execution with the shared CPython bridge; JNI cross-built ARM64 Bionic, Kotlin compiled against Android API 34; verified CPython 3.14.11 Android runtime assets | Signed SOVEREIGN APK integration and physical S23 execution, memory behavior, APK ZIP/page alignment. |
+| Local Git | libgit2 Linux C and JVM JNI tests, Git CLI interoperability; Bionic ARM64 ELF inspection | APK/device execution. Git CLI and remote operations are not provided. |
+| PTY | Same-source Linux 32-loop real bidirectional PTY/resize/cleanup test; Bionic ARM64 JNI ELF inspection | Device PTY checks and an actual installed-code shell process; no shell, pipelines or Ctrl+C behavior claimed. |
 
-- **APK inputs:** `libsovereign_runtime_probe.so` with Lua 5.4.8, and `libsovereign_crypto_probe.so` with OpenSSL 3.5.10 and libcurl 8.24.0. Both are Bionic AArch64 shared objects built against Android API 34. Use them at app build time only.
-- **Reference executables:** Bash 5.2.37, BusyBox 1.37.0 and curl 8.24.0 are Bionic ELF files with `/system/bin/linker64`. They are developer build outputs, **not** SOVEREIGN shell commands or app download targets. BusyBox applets are not a GNU Coreutils port.
-- **Developer libraries:** static OpenSSL/libcurl archives and headers. The zlib 1.4 layout-proof package contains headers, `libz.a`, the shared library and relative link metadata under the SOVEREIGN build prefix. It is not a signed repository or device package. The disabled APT config is a guard, not a feed.
-- **Verified:** API 34 tooling, ABI, linker/dependency checks and minimum 16 KiB LOAD alignment for the five probe/CLI ELFs, archive checksums, and zlib package metadata and paths. No signed SOVEREIGN APK build, on-device execution, or system-specific APK ZIP alignment check was performed.
+## Python: Antigravity integration sequence
 
-To add the crypto smoke test, package only the matching probe shared object via the existing signed APK build (it contains its linked libraries), and keep its JNI-bound class and signature:
-```kotlin
-package com.anxanuj.sovereign.runtime
-internal object NativeCryptoProbe {
-    init { System.loadLibrary("sovereign_crypto_probe") }
-    external fun nativeSelfTest(): Int
-}
-```
-Run off the main thread. A zero means the fixed SHA-256 fixture matched and libcurl reports its OpenSSL backend. It makes no network request; a future HTTPS feature needs separate certificate trust and transport tests.
+1. Verify the selected ZIP using the release SHA256SUMS. Use the Python module directly or the `python/` folder in the aggregate devkit, not both. Copy the actual `jniLibs/arm64-v8a/libpython3.14.so` and `libsovereign_python_runtime.so` only into the signed app's build inputs; copy `assets/sovereign-python-3.14.11/` as an asset tree. Retain upstream license notices. Android [official Python guidance](https://docs.python.org/3.14/using/android.html) uses embedded libpython; do not invoke a downloaded Python binary.
+2. Add the Kotlin sources under `integration/` to `com.anxanuj.sovereign.runtime`. Merge the `AndroidManifest.xml` service fragment inside the existing `application` and append the included R8 rules. `PythonWorkerService` **must** be non-exported and run in the separate `:python` app process. The Python module has both the host-side build contract and the worker guide.
+3. On an I/O dispatcher call `PythonHomeInstaller.ensureStaged(context)` before the first launch. It verifies the signed APK's digest index and stages only the listed stdlib data to `noBackupFilesDir/sovereign/sovereign-python-3.14.11`. The worker re-verifies it. Create the chosen project directory under `filesDir/sovereign/projects/<projectId>` before running.
+4. From an explicit UI action on the main thread, call `PythonWorkerClient(context).runTrusted(projectId, source, timeoutMs, onResult)`; keep the same client for its Cancel button. This calls the background JNI runner. It passes an explicit `SOVEREIGN_WORKSPACE` absolute path without making it an import root. `sys.stdout` / `sys.stderr` are captured separately with limits; raw native FD writes are not captured. Cancel/deadline reaches cooperative native execution and worker self-retirement; a hard kill may return no output. These are not a security sandbox or hard per-script memory quota. The worker shares the app UID; run trusted, deliberately approved local scripts only. Never bind untrusted input to an auto-run hook.
+5. Device acceptance: test offline on the S23. Confirm real JSON, creation of `result.json` in the chosen project, UTF-8 stdout/stderr, error diagnostics, output truncation, Cancel and deadline on a loop, next run after worker restart, and no main app crash. Test linked native footprint and package alignment separately on a 16 KiB Android environment. Use a known fixture (not a hidden production behavior):
+   ```python
+   import json, sys
+   with open(SOVEREIGN_WORKSPACE + "/result.json", "w", encoding="utf-8") as f:
+       json.dump({"answer": 42}, f)
+   print("python ok: 42")
+   print("stderr ok", file=sys.stderr)
+   ```
 
-## APK integration
+### Dependencies
 
-1. Build an independent NDK C/C++ JNI library for `arm64-v8a`, using the app's actual minimum Android API in the CMake/Gradle configuration. Use public NDK APIs only; do not import Android internal system libraries, or Linux glibc/musl artifacts. Pin the toolchain, report actual ELF imports/ABI, and verify all shipped libs and APK packaging for 16 KB pages. [ABI guide](https://developer.android.com/ndk/guides/abis) · [16 KB guide](https://developer.android.com/guide/practices/page-sizes).
-2. Package the native library and dependencies as signed app code in the base APK. Official [Play Feature Delivery](https://developer.android.com/guide/playcore/feature-delivery) can deliver a later optional tool module as an Android-managed split. Never copy downloaded executables/libraries to writable storage as a substitute. Workspaces and future verified data packs are app data, not native code.
-3. Package the reference probe as `app/src/main/jniLibs/arm64-v8a/libsovereign_runtime_probe.so` (unless Gradle builds it directly, in which case use only the Gradle output). Preserve the JNI class and method names. Load `sovereign_runtime_probe` and call `NativeRuntimeProbe.nativeSelfTest(): Int` once from an I/O dispatcher; 0 means the embedded Lua arithmetic probe passed. It opens no Lua libraries and does not accept user or downloaded source. Report the ABI, page size and build ID separately from app/test metadata unless native methods actually expose them. Gate initialization on Android 14+, a 64-bit process, and `arm64-v8a`. Catch load or probe failures and display named states; do not auto-retry a failed backend via downloads. A valid JNI probe establishes only that the packaged Bionic code loaded and executed.
-4. Expose tool capabilities as an explicit allowlist of already bundled, individually verified tools. Route only to typed entry points with bounded inputs/results and cancellation as needed. User project IO uses normal scoped app storage; do not set a mutable working directory on the native library search path. Keep terminal/session experiments separate until shell semantics, permissions and lifecycle are proven.
+The kit includes pinned CPython 3.14.11's official Android interpreter and a verified subset of its pure stdlib. No `lib-dynload` modules, TLS/SQLite extension pairs, pip, or arbitrary native wheels are shipped. Some stdlib modules requiring C extensions will not import. `stage_python_android.py` can validate and stage explicitly reviewed, hash-locked `py3-none-any` / `py314-none-any` wheels before APK signing. No live index, dependency resolution, generated entry points, native modules, automatic startup hooks or `.pth` support. Wheels remain executable Python: review the code and its dependency/license chain before adding. Use a new signed asset version/directory when changing the curated data set rather than overwriting the previous extracted home.
 
-```kotlin
-package com.anxanuj.sovereign.runtime
+## Native development modules
 
-internal object NativeRuntimeProbe {
-    init { System.loadLibrary("sovereign_runtime_probe") }
-    external fun nativeSelfTest(): Int
-}
-```
+- **Local Git:** copy `libsovereign_git.so`, `NativeGit.kt` and its keep rules. Use `NativeGit.init(context.filesDir, freshName)`; write a file to the returned managed worktree, then call `NativeGit.status(context.filesDir, freshName, "sample.txt")` off the UI thread. Test `.git/HEAD` and the untracked bit on the S23. No remote Git, authentication, arbitrary existing repositories or Git CLI.
+- **PTY:** copy `libsovereign_pty_probe.so`, the Kotlin wrapper and keep rules. Run `NativePtyProbe.nativeSelfTest()` in the background. This creates a real kernel PTY pair and tests raw bytes and window resizing. It intentionally starts **no shell or subprocess**. Do not expose it as a terminal. Real Bash job control, pipelines, stdin streaming and Ctrl+C require a separately permitted installed-code process architecture and physical verification.
+- Existing Lua and crypto inputs remain in [v0.2.0-bionic.1](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.2.0-bionic.1). OpenSSL/libcurl library smoke is not a curl CLI or HTTPS network test. The v0.2 reference BusyBox/Bash executables are not app-private shell binaries. GNU Coreutils, archive CLI suite, Wget and the rest of the native CLI bundle are not part of this release.
 
-If release builds minify or obfuscate this class, keep its JNI-resolved native member names and exact class name, or register them explicitly through a verified JNI binding. Use the same class/signature that the compiled library expects. Treat a nonzero check as unavailable and an unexpected load failure as a diagnostic; never silently switch to downloaded code. API 34 and NDK r30 describe this cross-build, not package availability across every Android device.
+## Node, tools, and distribution
 
-## Tool support boundaries
+[Node.js Mobile v18.20.4](https://github.com/nodejs-mobile/nodejs-mobile/releases/tag/v18.20.4) was inspected but not shipped: Node 18 is end-of-life, the ARM64 ELF uses 4 KiB LOAD alignment, and it needs a separately matched `libc++_shared.so`. [Node Core's Android build note](https://github.com/nodejs/node/blob/v24.11.0/BUILDING.md#android) calls Android unsupported. Do not expose that old build as a production local HTTP server. A maintained candidate needs an APK-bundled Node library, device tests for workspace scripts/JSON/loopback networking, and no runtime native addons or executable postinstall hooks. Make/CMake/Clang on the build host are not an on-device toolchain. APK-compiled code diagnostics and generating an ELF as data do not grant permission to execute the generated ELF.
 
-[Android's API 29+ execute policy](https://developer.android.com/about/versions/10/behavior-changes-10) does not allow `execve` of native files unpacked under app home. Bionic and matching ARM64 resolve ABI concerns, not execution policy. A package name change, alternate prefix, or archive mode cannot change that. Do not lower the target SDK, use root, apply security bypasses, or auto-execute sourced scripts.
-
-| Requested capabilities | Android implementation and gating |
-| --- | --- |
-| Coreutils, BusyBox, ZIP/Unzip | Start with independently bundled compatible pieces or small JNI tools. Validate each command and license. Do not equate a feature demo with a full CLI suite. |
-| OpenSSL, Curl, Wget, Git | Build for Bionic and package signed native dependencies. Verify invoked feature/version, certificates and transport/client scope; only then advertise the corresponding CLI or library feature. |
-| Python 3 and pip; Node.js and npm | Evaluate embedded interpreter APIs, Android build compatibility, and policy/isolated functionality. Do not auto-run dependencies, hooks, or downloaded native extensions. Do not claim general pip/npm install; compiled extension support would require vetted, signed code and an explicitly supported subset. |
-| Bash and PTY | A regular interactive shell needs a platform-compliant installed-code backend with real child lifecycle, pipelines, process isolation, job control and PTY/device tests. An embedded parser, successful JNI call or prompt renderer proves none of these. |
-| Clang, Make, CMake | Cross-validate Bionic ports, supported sysroot and local compilation. Generating an ELF as data does not grant permission for the app to execute it. Do not promise arbitrary native build-and-run or automated executable compiler probes until a compliant execution architecture exists. |
-| APT and package management | A standard Termux-style flow that downloads native binaries into mutable host app storage and then executes them is unsupported. A narrower **app catalog** can list available signed app feature modules and installed status; update modules only through Android-supported signed application delivery. A future authenticated **data-only catalog** is separate and must never install executable payloads, libraries, maintainer scripts, or plugins. Neither is a drop-in APT/dpkg substitute. |
-
-Each port must establish source integrity, corresponding-source/license obligations, APK size impact, runtime failure isolation, and device results before release.
-
-See [custom-prefix Termux build feasibility](TERMUX_PREFIX_BUILD.md) for the zlib package proof, source pins and headroom for remaining tools.
-
-## Status manifest vs test fixtures
-
-The canonical [runtime-manifest.json](https://raw.githubusercontent.com/anxanujz/SOVEREIGN-RUNTIME/main/runtime-manifest.json) is informational and mutable. Its Linux host releases and upstream reference ZIPs are not Android-installable. Preserve `supported_builds: []` while no Android runtime is verified. App installation authority comes from Android's own signed APK/feature delivery and the local probe; no URL or status flag can turn an arbitrary archive into an Android module. Treat missing, malformed, oversized, stale, inconsistent, unknown or offline status data as non-authorizing. Offline manifest failure must not stop a proven locally bundled probe.
-
-Keep positive/synthetic manifests strictly in test-fixture directories, absent from release resources, and never served by the production endpoint. Their fictional entries must not use real deployable download URLs. Test that known Linux/AntiGem entries, unknown schema/type/state, empty lists, spoofed URLs, and unavailable status do not trigger archive downloads, writes, native loads or process launch. Distinguish probe evidence and claimed functionality in release notes and in the app settings screen.
-
-## Verification gates
-
-- **CI:** pin and build NDK arm64 code; parser fail-closed tests; inspect ELF architecture and dependency allowlist, 16 KB ELF and APK alignment, release packaging and fixture exclusion. CI or emulator support is not a phone test.
-- **Galaxy S23:** install the release-mode signed APK on stock unrooted Android; record OS/build, target SDK, package, ABI, APK/test version and actual page size. Launch without internet and with no host PC dependency, verify the JNI operation output and a second app relaunch. Confirm old Linux/AntiGem links and offline/malformed manifests cannot initiate installation. ADB can be used to install and collect development output, but repeat the app behavior with USB disconnected.
-- **Follow-on:** verify one advertised tool at a time against an offline deterministic fixture; if the interactive backend exists, test simultaneous sessions, UTF-8, resize, Ctrl-C, pipelines, shells closing and children cleaning up. Verify separately on a 16 KB page-size environment even if the S23 uses 4 KB. Publish a matrix separating static inspection, emulator/CI, physical S23 and 16 KB results. Never relabel a probe as Bash, APT or full runtime support.
+Use the signed base APK or [Play-managed signed feature delivery](https://developer.android.com/guide/playcore/feature-delivery) for future native modules. Interpreter dependencies are a separate audited data/input category. The [status manifest](https://raw.githubusercontent.com/anxanujz/SOVEREIGN-RUNTIME/main/runtime-manifest.json) does not authorize execution and stays without installable app entries; the v0.3 manifest is for developer downloads only. See [Android execution restrictions](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission).
