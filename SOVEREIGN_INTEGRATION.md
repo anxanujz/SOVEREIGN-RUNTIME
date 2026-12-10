@@ -43,3 +43,39 @@ The kit includes pinned CPython 3.14.11's official Android interpreter and a ver
 [Node.js Mobile v18.20.4](https://github.com/nodejs-mobile/nodejs-mobile/releases/tag/v18.20.4) was inspected but not shipped: Node 18 is end-of-life, the ARM64 ELF uses 4 KiB LOAD alignment, and it needs a separately matched `libc++_shared.so`. [Node Core's Android build note](https://github.com/nodejs/node/blob/v24.11.0/BUILDING.md#android) calls Android unsupported. Do not expose that old build as a production local HTTP server. A maintained candidate needs an APK-bundled Node library, device tests for workspace scripts/JSON/loopback networking, and no runtime native addons or executable postinstall hooks. Make/CMake/Clang on the build host are not an on-device toolchain. APK-compiled code diagnostics and generating an ELF as data do not grant permission to execute the generated ELF.
 
 Use the signed base APK or [Play-managed signed feature delivery](https://developer.android.com/guide/playcore/feature-delivery) for future native modules. Interpreter dependencies are a separate audited data/input category. The [status manifest](https://raw.githubusercontent.com/anxanujz/SOVEREIGN-RUNTIME/main/runtime-manifest.json) does not authorize execution and stays without installable app entries; the v0.3 manifest is for developer downloads only. See [Android execution restrictions](https://developer.android.com/about/versions/10/behavior-changes-10#execute-permission).
+
+## AntiGem reuse: v0.3.1-antigem-data.1
+
+This is a separate developer-data prerelease. It is not an installer and
+does not replace the verified portions of the current app build or the
+existing Python, Lua, Crypto, Git and PTY modules. No package ID, target-SDK,
+native module, stable manifest or Debian workflow changes are required.
+
+- [Prerelease and audit](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.3.1-antigem-data.1)
+- [Branding profile and Kotlin reader](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/sovereign-environment-profile.zip)
+- [Reused terminfo data](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/sovereign-terminfo-data.zip)
+- [Manifest](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/manifest.json) · [SHA-256](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/SHA256SUMS) · [Sources](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/SOURCE.zip) · [Licenses](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.3.1-antigem-data.1/LICENSES.zip)
+
+**Antigravity:** Verify each selected ZIP against SHA256SUMS before extracting
+its named files. Copy the new profile asset and Kotlin UI reader into the
+APK build as described in the profile README. Open it from signed APK assets,
+not the network or a writable folder; use the returned names and greeting for
+display. Preserve the current JNI integration unchanged. Terms like
+“SOVEREIGN Terminal” are labels, not evidence that a real shell is available.
+
+The terminfo ZIP contains two byte-for-byte upstream terminal-description data
+entries. Keep only the listed entries and the license. These are useful only
+to a future APK-bundled client that uses ncurses/terminfo. For that client,
+stage the two data files to a dedicated app-private data directory, verify
+the hashes in the release manifest, and point that client to the directory
+as its private terminfo search root. Do not apply global `LD_LIBRARY_PATH`,
+`PREFIX`, or `PATH`; do not create symlinks or restore upstream app paths.
+No current module requires this data. Test the UI labels and current JNI
+modules offline on the S23 after APK integration. Test terminfo separately
+through an actual supported consumer before enabling it in the app.
+
+The original AntiGem archive targets a different app sandbox. Do not download
+it in SOVEREIGN, overlay its home or prefix, enable its APT sources, import
+its package database or execute its binaries. Build missing native components
+as verified APK build inputs, and use corresponding source plus any necessary
+patches for the exact distributed versions. See [reuse audit](ANTIGEM_REUSE_AUDIT.md).
