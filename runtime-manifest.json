@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "proposed_application_package": "com.anxanuj.sovereign",
+  "archive_references": [
+    {
+      "id": "antigem-v2.0.8-full-arm64",
+      "publisher": "AntiGem",
+      "asset": {
+        "file_name": "bootrapz_2026-11-19.zip",
+        "upstream_url": "https://github.com/antigem/antigem/releases/download/rootfs-v2/bootrapz_2026-11-19.zip",
+        "size_bytes": 400054861,
+        "sha256": "1fbf9c908375184a8c33c1ea6defbe9f74291488efee74f2760a08604a6f354b"
+      },
+      "mirror": {
+        "status": "blocked",
+        "download_url": null
+      },
+      "install": {
+        "status": "unsupported",
+        "download_url": null,
+        "device_verified": false
+      },
+      "reference_source_commit": "bcc202cbfc27783c9ced19b54a29bf082420aa82",
+      "archive_release_tag_commit": "9c68f15e0aa931c5f45413f2a8a8a2fdb4d4bc3d",
+      "corresponding_source_complete": false
+    },
+    {
+      "id": "termux-bootstrap-2026.12.06-r1-arm64",
+      "publisher": "Termux",
+      "asset": {
+        "file_name": "bootstrap-aarch64.zip",
+        "upstream_url": "https://github.com/termux/termux-packages/releases/download/bootstrap-2026.12.06-r1%2Bapt.android-7/bootstrap-aarch64.zip",
+        "size_bytes": 33106174,
+        "sha256": "ec8a753279a52b2499a60eaf9845aba34c1e079726ebd5eab0ce6287312b94ba"
+      },
+      "mirror": {
+        "status": "blocked",
+        "download_url": null
+      },
+      "install": {
+        "status": "unsupported",
+        "download_url": null,
+        "device_verified": false
+      },
+      "reference_source_commit": "3713573421c06236cf8f538867183ecc6bd70ba5",
+      "archive_release_tag_commit": "3713573421c06236cf8f538867183ecc6bd70ba5",
+      "corresponding_source_complete": false
+    }
+  ],
+  "supported_builds": []
+}

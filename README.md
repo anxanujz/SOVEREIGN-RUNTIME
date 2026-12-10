@@ -1,23 +1,19 @@
 # SOVEREIGN-RUNTIME
 
-Build and integration work for a standalone development environment for SOVEREIGN (`com.anxanuj.sovereign`, Galaxy S23, ARM64, Android 14+).
+Runtime integration for SOVEREIGN (`com.anxanuj.sovereign`, ARM64, Android 14+). **Current track: AntiGem v2.0.8 architecture review and APK-bundled runtime proof. No installable SOVEREIGN runtime is published.**
 
-**Status: pre-release.** A Debian ARM64 guest candidate and an Android device runtime are different deliverables. A successful guest build or desktop boot does not show that the environment works in SOVEREIGN. No production install URL or device support is claimed here.
+- [Runtime status manifest](runtime-manifest.json): informational only; the app must not use upstream reference entries as download or install instructions.
+- [Android integration](SOVEREIGN_INTEGRATION.md): signed APK proof, safe data handling, terminal requirements, and Galaxy S23 verification.
+- [Pinned AntiGem source and archive audit](docs/ANTIGEM_2.0.8_AUDIT.md): the exact upstream URLs, sizes, SHA-256 values, and provenance.
+- [Upstream licensing and mirror review](MIRROR_REVIEW.md): what is blocked and why.
+- [Attribution and original tooling license](NOTICE.md).
 
-## Design
+## Current constraints
 
-- Keep `com.anxanuj.sovereign`. AntiGem 2.0.8's equal-width prefix relocation is not compatible with it, and changing the ID would not change Android's executable-code rules. See [the AntiGem audit](docs/ANTIGEM_2.0.8_AUDIT.md).
-- Prefer a self-contained, APK-bundled Android VM engine if an on-device feasibility test passes. The guest filesystem and kernel are data to the engine, not native executables launched by Android. No host root, SELinux changes, lowered target SDK, remote PC or remote compilation in the installed app.
-- A separately evaluated APK-bundled JNI route can cover a smaller fixed toolset. A working embedded interpreter does not establish Bash subprocess or general APT compatibility.
-- Keep downloadable guest assets labeled for their actual role. Do not put an AntiGem binary or report an untested host build as a SOVEREIGN Android release.
+Both upstream ARM64 archives were independently re-downloaded and SHA-256 checked. They are reference material, not approved for mirroring or Android installation. The full image includes an Antigravity executable whose redistribution grant was not verified. The minimal bootstrap still needs exact per-package corresponding-source evidence.
 
-## In this repository
+Keep the current package ID and modern target SDK. A checksum cannot make a legacy writable-directory native install compatible with the current APK. Start with an APK-bundled ARM64 JNI proof and validate it on a physical Galaxy S23 before claiming any app functionality.
 
-- [Android integration and verification](SOVEREIGN_INTEGRATION.md)
-- [Guest build, verification and release workflow](RUNTIME_BUILD.md)
-- [Architecture and release gates](docs/ARCHITECTURE.md)
-- [Upstream attribution and distribution checklist](NOTICE.md)
+## Debian work (on hold)
 
-The intended release names are `sovereign-minimal-arm64.zip`, `sovereign-full-arm64.zip`, `manifest.json`, `SHA256SUMS` and `LICENSES.zip`. The release workflow must generate URLs from the actual repository and tag, and check the published bytes before those URLs are offered for integration.
-
-No credentials or API keys are required to build the base runtime from public inputs. Local signing keys for SOVEREIGN are not part of this project. Standard public GitHub-hosted runners are the intended CI resource; do not use larger/paid runners.
+The Debian guest builder, documentation and [completed host CI run](https://github.com/anxanujz/SOVEREIGN-RUNTIME/actions/runs/48540948412) are preserved. They are not current integration instructions. The old workflow is disabled, not deleted. Its last pre-migration source is pinned at [60ccd205](https://github.com/anxanujz/SOVEREIGN-RUNTIME/tree/60ccd20599c4875a08d0e415dfeceaa30dee26a6).

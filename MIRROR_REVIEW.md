@@ -1,0 +1,17 @@
+# AntiGem v2.0.8 mirror review
+
+**Decision: do not mirror the full or minimal archive yet.** Both upstream payloads were re-downloaded privately and matched the pinned size and SHA-256. No upstream bytes have been published in this repository. The proposed Release names `sovereign-full-arm64.zip`, `sovereign-minimal-arm64.zip`, `manifest.json`, `SHA256SUMS` and `LICENSES.zip` are reserved for a reviewed release; there are no direct SOVEREIGN asset URLs yet.
+
+| Scope | Verified evidence | Missing for redistribution |
+| --- | --- | --- |
+| Full AntiGem ARM64 archive | Embedded dpkg metadata lists 158 package/version records. The image also contains `home/.local/bin/agy`; the [official asset release](https://github.com/antigem/antigem/releases/tag/rootfs-v2) describes it as the then-current Antigravity agent. | Exact `agy` version and a separate redistribution grant; complete provenance for bundled tools, binaries, patches, notices, and applicable corresponding source. |
+| Minimal Termux bootstrap | Embedded dpkg metadata lists 83 package/version records. The [release recipe commit](https://github.com/termux/termux-packages/tree/3713573421c06236cf8f538867183ecc6bd70ba5) points to a [generator that pulls prebuilt packages](https://github.com/termux/termux-packages/blob/3713573421c06236cf8f538867183ecc6bd70ba5/scripts/generate-bootstraps.sh) from Termux's APT repositories. | Pin each binary to its matching source and packaging patches/build inputs; provide applicable corresponding source and notices at a durable release-coupled location. A recipe tag by itself does not pin the binary packages that were pulled. |
+| Native libraries; terminal/PTY; installer and relocation | [Pinned AntiGem repository](https://github.com/antigem/antigem/commit/bcc202cbfc27783c9ced19b54a29bf082420aa82) and [terminal build wrapper](https://github.com/antigem/antigem/blob/bcc202cbfc27783c9ced19b54a29bf082420aa82/termux-terminal-emulator-build/README.md) identify upstream integration and inherited components. | Tie each extracted object to exact corresponding source, notices, and build scripts. Do not copy a legacy executable-loading design into a modern-target app. Validate a separately packaged implementation on Android instead. |
+
+The AntiGem installer source license is not a blanket license for every file in the uploaded backup. [Termux build infrastructure and package patches have distinct licensing](https://github.com/termux/termux-packages/blob/3713573421c06236cf8f538867183ecc6bd70ba5/LICENSE.md). Permission to use a vendor tool does not imply permission to mirror its installer or executable.
+
+If cleared later, mark a byte-identical mirror **upstream reference, not installable** in the release and manifest. Native builds for SOVEREIGN are a different artifact class. Do not publish either class as device-ready without the applicable licensing review and physical-device evidence. See [Android integration](SOVEREIGN_INTEGRATION.md).
+
+## Native library byte check
+
+The [official AntiGem v2.0.8 APK](https://github.com/antigem/antigem/releases/download/v2.0.8/AntiGem-v2.0.8.apk) was downloaded for inspection only and matched the published SHA-256 `56014fa6c8f5dc5c4c8d428c444cf028e0b9d1caf8733fa5e2f446e8451f6972`. Its ARM64 PTY library `lib/arm64-v8a/libtermux.so` is 9,168 bytes, SHA-256 `c1e604e5f2c361003421faa18b74b303ee0a32585baefc7170c3c37a7f8137b1`. It is an APK library, not a standalone environment archive. It was not run or republished. See the [mirror and manifest policy](docs/ANTIGEM_MIRROR_POLICY.md).
