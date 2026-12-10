@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+name: ARM64 guest runtime
+on:
+  push:
+    paths: ['scripts/**', 'runtime/**', '.github/workflows/guest-runtime.yml']
+  pull_request:
+    paths: ['scripts/**', 'runtime/**', '.github/workflows/guest-runtime.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Candidate version (example: v0.1.0-dev.1)'
+        type: string
+        required: true
+        default: v0.1.0-dev.1
+      publish:
+        description: 'Publish only if the checked-in exact-artifact review passes'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  packaging-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: bash -n scripts/build-guest.sh && python3 -B -m unittest discover -s scripts/tests -v
+  guest-build:
+    if: github.event_name == 'workflow_dispatch' && !github.event.repository.private
+    needs: packaging-tests
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 70
+    env:
+      VERSION: ${{ inputs.version }}
+      REPOSITORY: ${{ github.repository }}
+      SOURCE_COMMIT: ${{ github.sha }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install native host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mmdebstrap debian-archive-keyring
+      - name: Build and test signed-snapshot ARM64 guest profiles
+        run: |
+          sudo bash scripts/build-guest.sh "$VERSION" dist
+          sudo chown -R "$USER:$(id -gn)" dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          {
+            printf '### Debian AArch64 guest candidate\n\nHost-side smoke test only, not Android compatibility.\n\n```\n'
+            cat dist/SHA256SUMS
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check exact candidate redistribution and Android evidence
+        if: inputs.publish
+        run: |
+          # Prevent use of out-of-scope input as a path and keep review on the default branch.
+          [[ "$GITHUB_REF_NAME" == "$DEFAULT_BRANCH" ]]
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          test -f "runtime/reviews/$VERSION.json"
+          python3 scripts/package_guest.py authorize-release dist "runtime/reviews/$VERSION.json" "$REPOSITORY" "$VERSION"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: inputs.publish
+        with:
+          name: approved-runtime
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  publish:
+    if: inputs.publish
+    needs: guest-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: runtime-release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: approved-runtime
+          path: dist/
+      - name: Create new release (never overwrite existing assets)
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          (cd dist && sha256sum -c SHA256SUMS)
+          args=()
+          if [[ "$VERSION" == *-* ]]; then args+=(--prerelease); fi
+          draft_url=$(gh release create "$VERSION" \
+            dist/sovereign-minimal-arm64.zip dist/sovereign-full-arm64.zip \
+            dist/manifest.json dist/SHA256SUMS dist/LICENSES.zip \
+            --draft --target "$SOURCE_COMMIT" --title "SOVEREIGN Runtime $VERSION" \
+            --notes "Android and redistribution evidence in manifest.json." "${args[@]}")
+          # gh creates the draft/tag first, then uploads all assets. Publish only after the complete reply.
+          gh release edit "$VERSION" --draft=false
+          printf 'Published %s\n' "$draft_url"
