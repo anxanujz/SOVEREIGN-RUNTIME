@@ -1,0 +1,241 @@
+From c0e32b7c90996d2031a09091c0fe4d717d48470d Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 10 Dec 2026 20:27:30 +0530
+Subject: [PATCH] Add source-only SOVEREIGN branding review
+
+---
+ README.md                                     |  7 +++++
+ app/src/beta/res/values/strings.xml           |  2 +-
+ app/src/debug/res/values/strings.xml          |  2 +-
+ app/src/main/AndroidManifest.xml              | 26 +++++++++----------
+ .../res/drawable/ic_sovereign_foreground.xml  | 14 ++++++++++
+ .../ic_sovereign_launcher.xml                 |  5 ++++
+ .../main/res/mipmap/ic_sovereign_launcher.xml | 12 +++++++++
+ .../main/res/values/sovereign_branding.xml    |  4 +++
+ app/src/main/res/values/strings.xml           |  2 +-
+ .../issue-needs-info.yml.disabled             |  0
+ .../upstream-workflows/release.yml.disabled   |  0
+ .../upstream-workflows/website.yml.disabled   |  0
+ settings.gradle.kts                           |  2 ++
+ 13 files changed, 60 insertions(+), 16 deletions(-)
+ create mode 100644 app/src/main/res/drawable/ic_sovereign_foreground.xml
+ create mode 100644 app/src/main/res/mipmap-anydpi-v26/ic_sovereign_launcher.xml
+ create mode 100644 app/src/main/res/mipmap/ic_sovereign_launcher.xml
+ create mode 100644 app/src/main/res/values/sovereign_branding.xml
+ rename .github/workflows/issue-needs-info.yml => docs/upstream-workflows/issue-needs-info.yml.disabled (100%)
+ rename .github/workflows/release.yml => docs/upstream-workflows/release.yml.disabled (100%)
+ rename .github/workflows/website.yml => docs/upstream-workflows/website.yml.disabled (100%)
+
+diff --git a/README.md b/README.md
+index a4d57ce..6ab271b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,10 @@
++# SOVEREIGN branding review (source only)
++
++> [!WARNING]
++> This branch is a non-runnable branding fork of AntiGem v2.0.8, not an update to the SOVEREIGN Android app. It does not provide an APK, a deployable runtime, or an install path. Gradle is gated and the inherited workflows are inactive.
++
++The starting point is [AntiGem v2.0.8](https://github.com/antigem/antigem/tree/bcc202cbfc27783c9ced19b54a29bf082420aa82), commit `bcc202cbfc27783c9ced19b54a29bf082420aa82`. The upstream GNU GPL v3 license, history, credits and source names are retained. SOVEREIGN changes here are limited to public display labels, an original launcher vector, and disabling builds/automation in this review branch. Package names, target SDK, native/runtime code and upstream license files are unchanged. The product documentation below describes upstream AntiGem, not a build or service provided by this branch.
++
+ <div align="center">
+ 
+ <img src="docs/readme/icon.svg" alt="AntiGem app icon" width="112">
+diff --git a/app/src/beta/res/values/strings.xml b/app/src/beta/res/values/strings.xml
+index 099113c..701c3ca 100644
+--- a/app/src/beta/res/values/strings.xml
++++ b/app/src/beta/res/values/strings.xml
+@@ -2,5 +2,5 @@
+ <resources>
+     <!-- beta releases (app/build.gradle.kts adds this folder when version.json's beta is the newer release): same app,
+          a different name so testers can tell they're on a beta -->
+-    <string name="app_name">AntiGem Beta</string>
++    <string name="app_name">SOVEREIGN Beta</string>
+ </resources>
+diff --git a/app/src/debug/res/values/strings.xml b/app/src/debug/res/values/strings.xml
+index b9bbd7d..1a4c98b 100644
+--- a/app/src/debug/res/values/strings.xml
++++ b/app/src/debug/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <!-- debug builds (ai.antidev) install next to the release app: a different name to tell them apart -->
+-    <string name="app_name">AntiGem Dev</string>
++    <string name="app_name">SOVEREIGN Dev</string>
+ </resources>
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index f10e649..ea71d35 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -58,9 +58,9 @@
+         android:manageSpaceActivity="ai.antigem.ui.settings.ManageSpaceActivity"
+         android:usesCleartextTraffic="true"
+         android:networkSecurityConfig="@xml/network_security_config"
+-        android:icon="@mipmap/ic_launcher"
++        android:icon="@mipmap/ic_sovereign_launcher"
+         android:label="@string/app_name"
+-        android:roundIcon="@mipmap/ic_launcher_round"
++        android:roundIcon="@mipmap/ic_sovereign_launcher"
+         android:supportsRtl="true"
+         android:theme="@style/Theme.Gemini">
+         <!-- WorkManager sets itself up on first use from AntiGemApplication.workManagerConfiguration, not from the
+@@ -87,8 +87,8 @@
+             android:name=".MainActivity"
+             android:exported="true"
+             android:label="@string/app_name"
+-            android:icon="@mipmap/ic_launcher"
+-            android:roundIcon="@mipmap/ic_launcher_round"
++            android:icon="@mipmap/ic_sovereign_launcher"
++            android:roundIcon="@mipmap/ic_sovereign_launcher"
+             android:taskAffinity="${applicationId}.main"
+             android:launchMode="singleTask"
+             android:theme="@style/Theme.Gemini"
+@@ -170,8 +170,8 @@
+             android:name=".TerminalActivity"
+             android:exported="true"
+             android:label="@string/anti_term_name"
+-            android:icon="@mipmap/ic_launcher"
+-            android:roundIcon="@mipmap/ic_launcher_round"
++            android:icon="@mipmap/ic_sovereign_launcher"
++            android:roundIcon="@mipmap/ic_sovereign_launcher"
+             android:launchMode="singleTask"
+             android:taskAffinity="${applicationId}.terminal"
+             android:theme="@style/Theme.Gemini"
+@@ -182,8 +182,8 @@
+         <activity-alias
+             android:name=".AntiTermAlias"
+             android:targetActivity=".TerminalActivity"
+-            android:icon="@mipmap/ic_launcher"
+-            android:roundIcon="@mipmap/ic_launcher_round"
++            android:icon="@mipmap/ic_sovereign_launcher"
++            android:roundIcon="@mipmap/ic_sovereign_launcher"
+             android:label="@string/anti_term_name"
+             android:theme="@style/Theme.Gemini"
+             android:enabled="false"
+@@ -231,8 +231,8 @@
+             android:name=".InterceptorActivity"
+             android:exported="false"
+             android:label="@string/interceptor_name"
+-            android:icon="@mipmap/ic_launcher"
+-            android:roundIcon="@mipmap/ic_launcher_round"
++            android:icon="@mipmap/ic_sovereign_launcher"
++            android:roundIcon="@mipmap/ic_sovereign_launcher"
+             android:launchMode="singleTask"
+             android:taskAffinity="${applicationId}.interceptor"
+             android:theme="@style/Theme.Gemini"
+@@ -268,8 +268,8 @@
+         <activity-alias
+             android:name=".InterceptorAlias"
+             android:targetActivity=".InterceptorActivity"
+-            android:icon="@mipmap/ic_launcher"
+-            android:roundIcon="@mipmap/ic_launcher_round"
++            android:icon="@mipmap/ic_sovereign_launcher"
++            android:roundIcon="@mipmap/ic_sovereign_launcher"
+             android:label="@string/interceptor_name"
+             android:theme="@style/Theme.Gemini"
+             android:enabled="false"
+@@ -733,7 +733,7 @@
+         <activity
+             android:name="ai.antigem.ui.settings.ManageSpaceActivity"
+             android:exported="true"
+-            android:label="AntiGem Space Manager"
++            android:label="SOVEREIGN Space Manager"
+             android:theme="@style/Theme.Gemini">
+             <intent-filter>
+                 <action android:name="android.intent.action.MANAGE_SPACE" />
+diff --git a/app/src/main/res/drawable/ic_sovereign_foreground.xml b/app/src/main/res/drawable/ic_sovereign_foreground.xml
+new file mode 100644
+index 0000000..d1e2a67
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_sovereign_foreground.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Original SOVEREIGN glyph, designed inside Android's adaptive icon safe zone. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="108dp" android:height="108dp"
++    android:viewportWidth="108" android:viewportHeight="108">
++    <path android:fillColor="#24506B"
++        android:pathData="M54,26 L80,41 L80,67 L54,82 L28,67 L28,41 Z" />
++    <path android:fillColor="#10263A"
++        android:pathData="M54,29 L77,42.3 L77,65.7 L54,79 L31,65.7 L31,42.3 Z" />
++    <path android:fillColor="#EAFDFF"
++        android:pathData="M66,37 L45,37 L37,45 L37,51 L45,59 L59,59 L63,63 L58,68 L43,68 L37,74 L61,74 L71,64 L71,60 L63,52 L48,52 L44,48 L48,44 L59,44 Z" />
++    <path android:fillColor="#66F3DF"
++        android:pathData="M66,37 L73,37 L65,45 L58,45 Z" />
++</vector>
+diff --git a/app/src/main/res/mipmap-anydpi-v26/ic_sovereign_launcher.xml b/app/src/main/res/mipmap-anydpi-v26/ic_sovereign_launcher.xml
+new file mode 100644
+index 0000000..2c6dd3a
+--- /dev/null
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_sovereign_launcher.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@color/sovereign_launcher_background" />
++    <foreground android:drawable="@drawable/ic_sovereign_foreground" />
++</adaptive-icon>
+diff --git a/app/src/main/res/mipmap/ic_sovereign_launcher.xml b/app/src/main/res/mipmap/ic_sovereign_launcher.xml
+new file mode 100644
+index 0000000..a8a7f4f
+--- /dev/null
++++ b/app/src/main/res/mipmap/ic_sovereign_launcher.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="@color/sovereign_launcher_background" />
++            <corners android:radius="12dp" />
++            <size android:width="48dp" android:height="48dp" />
++        </shape>
++    </item>
++    <item android:width="48dp" android:height="48dp" android:gravity="center"
++        android:drawable="@drawable/ic_sovereign_foreground" />
++</layer-list>
+diff --git a/app/src/main/res/values/sovereign_branding.xml b/app/src/main/res/values/sovereign_branding.xml
+new file mode 100644
+index 0000000..3f40c4c
+--- /dev/null
++++ b/app/src/main/res/values/sovereign_branding.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="sovereign_launcher_background">#101A29</color>
++</resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 503dd17..6d346ff 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <resources>
+-    <string name="app_name">AntiGem</string>
++    <string name="app_name">SOVEREIGN</string>
+     <string name="anti_term_name">AntiTerm</string>
+     <string name="interceptor_name">Interceptor</string>
+     <string name="termux_name">Termux</string>
+diff --git a/.github/workflows/issue-needs-info.yml b/docs/upstream-workflows/issue-needs-info.yml.disabled
+similarity index 100%
+rename from .github/workflows/issue-needs-info.yml
+rename to docs/upstream-workflows/issue-needs-info.yml.disabled
+diff --git a/.github/workflows/release.yml b/docs/upstream-workflows/release.yml.disabled
+similarity index 100%
+rename from .github/workflows/release.yml
+rename to docs/upstream-workflows/release.yml.disabled
+diff --git a/.github/workflows/website.yml b/docs/upstream-workflows/website.yml.disabled
+similarity index 100%
+rename from .github/workflows/website.yml
+rename to docs/upstream-workflows/website.yml.disabled
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index a8997f3..673e27c 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -1,4 +1,6 @@
+ pluginManagement {
++    // This branch is a branding/source review only. There is no build opt-out.
++    error("SOVEREIGN branding review is source-only. Android builds and packaging are disabled.")
+     repositories {
+         google {
+             content {
+-- 
+2.56.1
+

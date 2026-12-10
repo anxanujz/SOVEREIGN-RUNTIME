@@ -1,0 +1,12 @@
+Source-only branding patch, not an APK or runtime.
+Base: AntiGem v2.0.8 bcc202cbfc27783c9ced19b54a29bf082420aa82
+Branch: sovereign/antigem-2.0.8
+Patch commit: c0e32b7c90996d2031a09091c0fe4d717d48470d
+Patch SHA-256: 08fb6ba1ffb179d1410d7c0d3efe4b3e23ad470d0ee9564ec8971baec0d799e3
+PASS: git diff --check.
+PASS: patch applies with --index to an independent clone at exact base; staged tree matches branch HEAD.
+PASS: all changed resource/manifest XML parses, expected default/debug/beta labels and adaptive/fallback icon resource references are present, new vector paths and colors match expected syntax.
+PASS: manifest permissions and component identifiers unchanged; only 13 presentation attributes differ. App build configuration, application IDs, target SDK, gitlinks and original license remain unchanged.
+PASS: original workflows byte-preserved as inert .disabled documentation and absent from active .github/workflows.
+PASS (static): unconditional Gradle Settings gate is before repository setup.
+NOT RUN: Gradle, aapt2, signing, APK generation/distribution, runtime or physical-device tests. No public repository changes.
