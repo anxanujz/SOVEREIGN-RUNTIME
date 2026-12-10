@@ -46,6 +46,25 @@ class AntiGemReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             mod.validate(self.manifest)
 
+    def test_host_release_is_separate_from_android_install(self):
+        tag = "v0.1.0-linux.1"
+        base = "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/"
+        names = ("sovereign-minimal-arm64.zip", "sovereign-full-arm64.zip", "SOURCE.zip",
+                 "LICENSES.zip", "SHA256SUMS", "manifest.json")
+        host = {"tag": tag, "kind": "independent-linux-userspace", "architecture": "aarch64",
+                "android_compatible": False, "url": base + "tag/" + tag,
+                "assets": {name: {"url": base + "download/" + tag + "/" + name,
+                                  "size_bytes": 10, "sha256": "a" * 64} for name in names}}
+        self.manifest["linux_host_releases"] = [host]
+        self.assertEqual(len(mod.validate(self.manifest)), 2)
+        host["android_compatible"] = True
+        with self.assertRaisesRegex(ValueError, "must not claim"):
+            mod.validate(self.manifest)
+        host["android_compatible"] = False
+        host["assets"]["manifest.json"]["url"] = self.full["asset"]["upstream_url"]
+        with self.assertRaisesRegex(ValueError, "Invalid Linux-only"):
+            mod.validate(self.manifest)
+
     def test_checks_fixture_size_and_digest(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "fixture"
