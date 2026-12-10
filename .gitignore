@@ -1,0 +1,11 @@
+/dist/
+/build/
+/.cache/
+__pycache__/
+*.pyc
+*.img
+*.qcow2
+*.jks
+*.keystore
+.env
+.env.*
