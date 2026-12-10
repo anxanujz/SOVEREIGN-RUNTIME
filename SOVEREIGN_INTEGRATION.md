@@ -1,15 +1,27 @@
-# SOVEREIGN integration: AntiGem reference, APK-bundled runtime
+# SOVEREIGN integration: Linux host release and Android boundary
 
 **Status: integration contract, not a working S23 runtime.** Keep `com.anxanuj.sovereign`, `arm64-v8a`, Android 14+ and the existing modern target SDK. Do not rename the app, lower target SDK, root the phone, bypass Android execution policy, or add a PC/server dependency. Debian guest work is on hold.
 
-## What the app may fetch
+## Download the Linux ARM64 shell toolkit
+
+[`v0.1.0-linux.1`](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.1.0-linux.1) is an independent, source-built **Linux AArch64 user-space prerelease**, not an AntiGem mirror and not an Android runtime. It needs an existing Linux kernel and user space; there is no VM or bootable image.
+
+- [Minimal ZIP](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-minimal-arm64.zip): static BusyBox 1.37.0 and the relative `sh` link.
+- [Full-profile ZIP](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-full-arm64.zip): the same BusyBox plus utility aliases and GNU Bash 5.2.37. “Full” refers to this shell toolkit, not AntiGem parity; no APT, compiler, Node.js or Python.
+- [Release manifest](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/manifest.json) · [SHA256SUMS](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SHA256SUMS) · [Matching source](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SOURCE.zip) · [License notices](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/LICENSES.zip).
+
+On an AArch64 Linux host, compare the downloaded ZIP's size and SHA-256 with the versioned manifest, then inspect the member list before extracting unprivileged into a fresh private directory. Reject unexpected or duplicate names, absolute or traversal paths, special files and excessive expanded size. The declared links only point to the sibling `busybox` executable; do not restore other links or write through existing symlinks. Keep executable bits only for the expected binaries, and start with `bin/busybox sh` or the full profile’s `bin/bash --noprofile --norc`. See [the archive audit](ANTIGEM_ARCHIVE_INVENTORY.md) for exclusions. Corresponding source, configuration, notices and build recipes accompany the release. Bit-for-bit rebuild identity was not verified.
+
+Static ELF structure, archive links, BusyBox shell/copy/checksum and Bash execution were checked under Linux QEMU user-mode emulation. Native Linux hardware and physical Android handset execution are separate tests and were not run.
+
+## What the Android app may fetch
 
 Stable informational endpoint:
 `https://raw.githubusercontent.com/anxanujz/SOVEREIGN-RUNTIME/main/runtime-manifest.json`
 
-The endpoint may be wired into a status/about screen only after the file is published and the schema is agreed. It is a mutable status document, not authority to install anything. Fetch on an I/O dispatcher over HTTPS with a small response cap and timeouts, accept only the agreed schema version and recognized states, and ignore unknown fields unrelated to state. Show `Bundled runtime unavailable` or `Bundled runtime not yet verified` on missing/invalid data, unknown state, offline failure, or absent packaged runtime probe. Do not launch third-party links automatically. A positively worded manifest cannot override the signed APK's own compatibility and probe results.
+The endpoint may be wired into a status/about screen. Its Linux-only release entries are display metadata, never Android install destinations. It is a mutable status document, not authority to install anything. Fetch on an I/O dispatcher over HTTPS with a small response cap and timeouts, accept only the agreed schema version and recognized states, and ignore unknown fields unrelated to state. Show `Bundled runtime unavailable` or `Bundled runtime not yet verified` on missing/invalid data, unknown state, offline failure, or absent packaged runtime probe. Do not launch third-party links automatically. A positively worded manifest cannot override the signed APK's own compatibility and probe results.
 
-Upstream AntiGem URLs, sizes and verified archive SHA-256 values are documented in [the pinned-version audit](docs/ANTIGEM_2.0.8_AUDIT.md). Those entries are **reference only**, not downloadable or installable runtime options for this app. A production loader must never fetch these ZIPs, restore their symlinks, run their programs, use them as fallback, or follow production URLs that are absent, untrusted or unverified. There are no SOVEREIGN production runtime archive URLs yet. Do not expose a working setup/install button based on a source URL or a matching upstream checksum.
+Upstream AntiGem URLs, sizes and verified archive SHA-256 values are documented in [the pinned-version audit](docs/ANTIGEM_2.0.8_AUDIT.md). Those entries are **reference only**, not downloadable or installable runtime options for this app. A production loader must never fetch these ZIPs, restore their symlinks, run their programs, use them as fallback, or follow production URLs that are absent, untrusted or unverified. There are no SOVEREIGN Android installation archive URLs yet. Do not expose a working setup/install button based on a source URL or a matching upstream checksum.
 
 ## Why copy-and-fetch does not work
 

@@ -47,5 +47,46 @@
       "corresponding_source_complete": false
     }
   ],
-  "supported_builds": []
+  "supported_builds": [],
+  "linux_host_releases": [
+    {
+      "tag": "v0.1.0-linux.1",
+      "kind": "independent-linux-userspace",
+      "architecture": "aarch64",
+      "android_compatible": false,
+      "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.1.0-linux.1",
+      "assets": {
+        "LICENSES.zip": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/LICENSES.zip",
+          "sha256": "89059656da1f03ec0bb6ccb7491efcbfe6e923c58bc94f95729552b8b9541964",
+          "size_bytes": 36334
+        },
+        "manifest.json": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/manifest.json",
+          "sha256": "d3870246b532989c8fbbd6408d75f3299dda8427f93261b97e9ea1e2cfa53d28",
+          "size_bytes": 2254
+        },
+        "SHA256SUMS": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SHA256SUMS",
+          "sha256": "6fcaaab381914c55d18c24a51283e7e2a9552ec6db0612bb915ca61f518e40c8",
+          "size_bytes": 421
+        },
+        "SOURCE.zip": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/SOURCE.zip",
+          "sha256": "068cfe0bfc1f704a24f271e508ce7f479b27c5731d87fa8deebb7f238ac263c7",
+          "size_bytes": 35074027
+        },
+        "sovereign-full-arm64.zip": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-full-arm64.zip",
+          "sha256": "4a42b0d179a3b2fd24b621bc9096c0f08f563825fce90d47a09ebcbb8f042965",
+          "size_bytes": 1501642
+        },
+        "sovereign-minimal-arm64.zip": {
+          "url": "https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/download/v0.1.0-linux.1/sovereign-minimal-arm64.zip",
+          "sha256": "38ef8497d3965cbefd95ea7f7b6321085a455e08900d6f222c95eb1c2c447ef4",
+          "size_bytes": 776157
+        }
+      }
+    }
+  ]
 }

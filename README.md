@@ -1,7 +1,9 @@
 # SOVEREIGN-RUNTIME
 
-Runtime integration for SOVEREIGN (`com.anxanuj.sovereign`, ARM64, Android 14+). **Current track: AntiGem v2.0.8 architecture review and APK-bundled runtime proof. No installable SOVEREIGN runtime is published.**
+Runtime integration for SOVEREIGN (`com.anxanuj.sovereign`, ARM64, Android 14+). **Linux ARM64 shell toolkit available. No Android-installable SOVEREIGN runtime is published.**
 
+- [Linux-only release](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.1.0-linux.1): independently built BusyBox and GNU Bash profiles, checksums, source, and notices. Not an AntiGem mirror or a full development distro.
+- [Full AntiGem archive inventory](ANTIGEM_ARCHIVE_INVENTORY.md): checked all entries; copied none into the new toolkit.
 - [Runtime status manifest](runtime-manifest.json): informational only; the app must not use upstream reference entries as download or install instructions.
 - [Android integration](SOVEREIGN_INTEGRATION.md): signed APK proof, safe data handling, terminal requirements, and Galaxy S23 verification.
 - [Pinned AntiGem source and archive audit](docs/ANTIGEM_2.0.8_AUDIT.md): the exact upstream URLs, sizes, SHA-256 values, and provenance.
