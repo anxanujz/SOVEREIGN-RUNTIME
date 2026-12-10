@@ -1,0 +1,8 @@
+Upstream parent: bcc202cbfc27783c9ced19b54a29bf082420aa82
+Reviewed fork head: 608c31911082ccc02d2f955bfe7cbcd089e69296
+Identical reproduced tree: 599280f1705f6018bc4c9453a33497ad455b22f9
+PASS: line-ending/whitespace checks; immutable original app ID/target build file, root license, gitlinks, Linux setup implementation and environment installer.
+PASS: both published patches independently applied to a clean upstream checkout and produced exactly the same Git tree.
+PASS: independently regenerated source-export ZIP matched byte for byte (Python 3.12.16 / zlib 1.3.2).
+PASS: both Termux terminfo artifacts matched checksums; data archive contains no ELF, executable mode, or links.
+NO-RUN: source-only Gradle build gate retained; no APK, vendor agent execution, Android device or account flow tested.
