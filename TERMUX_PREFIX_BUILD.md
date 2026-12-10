@@ -1,0 +1,20 @@
+# Custom-prefix Termux build feasibility
+
+Source pin: [3713573421c06236cf8f538867183ecc6bd70ba5](https://github.com/termux/termux-packages/tree/3713573421c06236cf8f538867183ecc6bd70ba5). App ID stays `com.anxanuj.sovereign`. The target build prefix is `/data/data/com.anxanuj.sovereign/files/usr`; app Kotlin code must use Android-provided directories, not assume a hardcoded absolute device path is correct for every user profile.
+
+## What actually built
+
+The developer preview includes a **locally built zlib 1.4 package-layout proof** using the [pinned zlib source/recipe](https://github.com/termux/termux-packages/blob/3713573421c06236cf8f538867183ecc6bd70ba5/packages/zlib/build.sh), exact upstream source hash, official [NDK r30](https://developer.android.com/ndk/downloads), Android API 34 and the custom prefix. After cross-compiling we wrapped it with dpkg-deb on Linux. Its package architecture is `aarch64`, `zlib.pc` records the specified prefix, and symlinks are relative. This was **not** a run of the full Termux package builder and not an Android install. No maintainer scripts or repository keys shipped.
+
+## How to reproduce the full Termux build experiment
+
+1. Check out the pinned source and change only the actual `TERMUX_APP__PACKAGE_NAME="com.termux"` assignment in [scripts/properties.sh](https://github.com/termux/termux-packages/blob/3713573421c06236cf8f538867183ecc6bd70ba5/scripts/properties.sh#L451-L500) to `com.anxanuj.sovereign` in a tracked source patch. The build script assigns the default, so exporting an environment variable alone is not a verified override. Confirm the derived prefix, home and rootfs consistently.
+2. Use a disposable, x86_64 Linux build host and pinned [Termux builder](https://github.com/termux/termux-packages/blob/3713573421c06236cf8f538867183ecc6bd70ba5/scripts/Dockerfile) or explicitly audited equivalent. The observed current AMD64 OCI manifest was `ghcr.io/termux/package-builder@sha256:a58b8997261502293853b8e59005de40c8f691e05ec04dc4dd48b7bbc6f5072b`; that is not the original AntiGem/Termux bootstrap producer. Run `./build-package.sh -a aarch64 -o "$PWD/output" zlib` first in the pinned environment, inspect the generated package paths, then rebuild the package dependency closure from source. Do **not** point this package build at the official `com.termux` repo for binary dependencies.
+3. Source recipes on the pin: `bash`, `busybox`, `coreutils`, `apt`, `python`, `python-pip`, `nodejs` / `nodejs-lts`, `npm`, `git`, `wget`, `openssl`, `make`, `cmake`, `zip`, and `unzip`. Curl is a `libcurl` subpackage; Clang is a `libllvm` subpackage. Pin package versions, upstream sources and patches, NDK, builder image digest and dependency hashes. Build twice on clean hosts before claiming reproducible bytes. No full closure was built in this milestone.
+4. Any separately hosted package repository must use its own scoped signing key and verified `InRelease` metadata, immutable indices, dependency manifests, verified hashes, and matching source packages. No unsigned/default public feed is configured. Package link targets must be relative, reviewed, bounded to their staging tree and distinct from Android installation instructions.
+
+## Boundary for Android
+
+A matching ABI and build prefix do not permit a modern-target Android app to execute binaries from its writable home. An APK-bundled tool (or official signed feature module) and an arbitrary APT download are different delivery models. Until the app implements and tests a permitted mechanism, APT remains disabled. Debian remains paused.
+
+For Python specifically, the official [Python 3.14.11 release](https://www.python.org/downloads/release/python-31411/) has an [AArch64 Android embedding bundle](https://www.python.org/ftp/python/3.14.11/python-3.14.11-aarch64-linux-android.tar.gz), verified SHA-256 `7d4ee7897a964d7045a4f0938d19491583a5e747165d69ad25dfa038189e8ab4`. It is a separate input for APK embedding and device testing, not included in this release; see [CPython Android support](https://docs.python.org/3.14/using/android.html). It is not proof of pip CLI or arbitrary native extension support.

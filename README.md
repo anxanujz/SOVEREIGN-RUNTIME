@@ -1,7 +1,9 @@
 # SOVEREIGN-RUNTIME
 
-Runtime integration for SOVEREIGN (`com.anxanuj.sovereign`, ARM64, Android 14+). **Linux ARM64 shell toolkit available. No Android-installable SOVEREIGN runtime is published.**
+Runtime integration for SOVEREIGN (`com.anxanuj.sovereign`, ARM64, Android 14+). **Bionic ARM64 developer prerelease available. No Android-installable SOVEREIGN runtime is published.**
 
+- [Bionic cross-build prerelease](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.2.0-bionic.1): APK development probes, build-only tools, sources and checksums. Not device-verified or installable.
+- [Custom-prefix Termux build feasibility](TERMUX_PREFIX_BUILD.md): pinned source and zlib package proof.
 - [Linux-only release](https://github.com/anxanujz/SOVEREIGN-RUNTIME/releases/tag/v0.1.0-linux.1): independently built BusyBox and GNU Bash profiles, checksums, source, and notices. Not an AntiGem mirror or a full development distro.
 - [Full AntiGem archive inventory](ANTIGEM_ARCHIVE_INVENTORY.md): checked all entries; copied none into the new toolkit.
 - [Runtime status manifest](runtime-manifest.json): informational only; the app must not use upstream reference entries as download or install instructions.
